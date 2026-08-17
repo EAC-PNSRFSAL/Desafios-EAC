@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAC — Sistema de Pontuação | Encontro de Adolescentes com Cristo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --preto: #0f0f0f;
+            --cinza-escuro: #1f1f1f;
+            --cinza-medio: #333333;
+            --cinza-claro: #888888;
+            --cinza-fundo: #f5f5f5;
+            --branco: #ffffff;
+            --dourado: #b79438;
+            --sucesso: #1e7d47;
+            --perigo: #a82020;
+            --alerta: #c28500;
+            --borda: #e0e0e0;
+
+            --roxo: #7b2cbf;
+            --verde: #27ae60;
+            --laranja: #e67e22;
+            --azul: #2980b9;
+            --vermelho: #c0392b;
+            --amarelo: #f1c40f;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #f0f0f0 0%, #ffffff 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+
+        .cabecalho {
+            text-align: center;
+            margin-bottom: 36px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        .logo {
+            max-width: 140px;
+            margin-bottom: 12px;
+        }
+
+        .cabecalho h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--preto);
+            letter-spacing: 0.5px;
+        }
+
+        .cabecalho p {
+            font-size: 0.95rem;
+            color: var(--cinza-claro);
+            margin-top: 4px;
+        }
+
+        .card {
+            background: var(--branco);
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #eeeeee;
+            margin-bottom: 24px;
+            animation: entrada 0.3s ease-out;
+        }
+
+        @keyframes entrada {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--cinza-escuro);
+            margin: 28px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--borda);
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--cinza-medio);
+            margin-top: 12px;
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 6px;
+            border: 1px solid var(--borda);
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fcfcfc;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--cinza-escuro);
+            box-shadow: 0 0 0 3px rgba(0,0,0,0.05);
+            background: var(--branco);
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 6px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover { transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+
+        .btn-principal {
+            background: var(--preto);
+            color: var(--branco);
+            width: 100%;
+            margin-top: 16px;
+        }
+        .btn-principal:hover { background: var(--cinza-escuro); }
+
+        .btn-aprovar { background: var(--sucesso); color: white; }
+        .btn-aprovar:hover { background: #146b38; }
+
+        .btn-rejeitar { background: var(--perigo); color: white; }
+        .btn-rejeitar:hover { background: #8e1616; }
+
+        .btn-acao { background: var(--dourado); color: white; }
+        .btn-acao:hover { background: #9a7c2e; }
+
+        .btn-sair { background: transparent; color: var(--cinza-medio); border: 1px solid var(--borda); padding: 8px 16px; font-size: 0.88rem; }
+        .btn-sair:hover { background: var(--cinza-fundo); border-color: #ccc; color: var(--preto); }
+
+        .btn-perigo { background: var(--perigo); color: white; margin-top: 24px; width: 100%; }
+        .btn-perigo:hover { background: #8e1616; }
+
+        .topo-painel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .placar-linha {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 5px solid;
+            background: #fafafa;
+            transition: background 0.15s;
+        }
+        .placar-linha:hover { background: #f5f5f5; }
+
+        .placar-linha.roxo { border-color: var(--roxo); }
+        .placar-linha.verde { border-color: var(--verde); }
+        .placar-linha.laranja { border-color: var(--laranja); }
+        .placar-linha.azul { border-color: var(--azul); }
+        .placar-linha.vermelho { border-color: var(--vermelho); }
+        .placar-linha.amarelo { border-color: var(--amarelo); }
+
+        .ranking-tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            color: var(--cinza-escuro);
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-right: 12px;
+        }
+
+        .nome-time {
+            font-weight: 600;
+            color: var(--cinza-escuro);
+        }
+
+        .valor-pontos {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--preto);
+        }
+
+        .bloco {
+            padding: 16px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #f8f8f8;
+            border-left: 4px solid #ccc;
+        }
+        .bloco.aguardando { background: #fff9e8; border-left-color: var(--alerta); }
+        .bloco.aprovado { background: #edf7ee; border-left-color: var(--sucesso); }
+        .bloco.rejeitado { background: #fcf0f0; border-left-color: var(--perigo); }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+        .status-aguardando { background: #ffeeba; color: #856404; }
+        .status-aprovado { background: #d4edda; color: #155724; }
+        .status-rejeitado { background: #f8d7da; color: #721c24; }
+
+        .foto-visualizar {
+            max-width: 200px;
+            border-radius: 6px;
+            margin-top: 10px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+        }
+        .foto-visualizar:hover { opacity: 0.9; }
+
+        .mensagem {
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 0.92rem;
+            display: none;
+        }
+        .mensagem.sucesso { background: #e6f4ea; color: #137333; display: block; }
+        .mensagem.erro { background: #fce8e6; color: #c5221f; display: block; }
+        .mensagem.alerta { background: #fef7e0; color: #ea8600; display: block; }
+
+        .oculto { display: none !important; }
+        .linha-botoes { display: flex; gap: 10px; margin-top: 12px; }
+        .linha-botoes button { flex: 1; }
+
+        .ajuda-texto {
+            font-size: 0.85rem;
+            color: var(--cinza-claro);
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .modal-fundo {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-conteudo {
+            background: white;
+            padding: 28px;
+            border-radius: 10px;
+            max-width: 420px;
+            width: 100%;
+        }
+        .modal-imagem { max-width: 100%; border-radius: 6px; }
+        .fechar-modal { margin-top: 14px; width: 100%; }
+
+        .grade-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 600px) { .grade-dupla { grid-template-columns: 1fr; } }
+
+        hr { border: none; border-top: 1px solid var(--borda); margin: 28px 0; }
+
+        .abas { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--borda); }
+        .aba { padding: 10px 18px; font-size: 0.92rem; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 500; color: var(--cinza-claro); }
+        .aba.ativa { border-bottom-color: var(--preto); color: var(--preto); font-weight: 600; }
+        .aba:hover { color: var(--preto); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Tela de Login / Cadastro -->
+    <div id="tela-inicial">
+        <div class="card cabecalho">
+            <img src="logo-eac.png" alt="Logo EAC" class="logo" onerror="this.src='https://i.imgur.com/8Z6Xs8Y.png'">
+            <h1>Sistema de Pontuação — EAC</h1>
+            <p>Encontro de Adolescentes com Cristo</p>
+        </div>
+
+        <div class="card">
+            <div class="abas">
+                <div class="aba ativa" onclick="trocarAba('login')">Entrar</div>
+                <div class="aba" onclick="trocarAba('cadastro')">Criar Conta</div>
+            </div>
+
+            <!-- Área de Login -->
+            <div id="area-login">
+                <label>Usuário</label>
+                <input type="text" id="l-usuario" placeholder="Digite seu usuário">
+                <label>Senha</label>
+                <input type="password" id="l-senha" placeholder="Digite sua senha">
+                <button class="btn-principal" onclick="efetuarLogin()">Entrar no Sistema</button>
+                <div id="l-msg" class="mensagem"></div>
+                <p class="ajuda-texto">
+                   
+                </p>
+            </div>
+
+            <!-- Área de Cadastro -->
+            <div id="area-cadastro" class="oculto">
+                <label>Escolha sua Equipe</label>
+                <select id="c-time">
+                    <option value="roxo">Time Roxo</option>
+                    <option value="verde">Time Verde</option>
+                    <option value="laranja">Time Laranja</option>
+                    <option value="azul">Time Azul</option>
+                    <option value="vermelho">Time Vermelho</option>
+                    <option value="amarelo">Time Amarelo</option>
+                </select>
+                <label>Crie seu Usuário</label>
+                <input type="text" id="c-usuario" placeholder="Nome de usuário">
+                <label>Crie sua Senha</label>
+                <input type="password" id="c-senha" placeholder="Mínimo de 6 caracteres">
+                <label>Confirme sua Senha</label>
+                <input type="password" id="c-senha2" placeholder="Digite a senha novamente">
+                <button class="btn-principal" onclick="efetuarCadastro()">Cadastrar Conta</button>
+                <div id="c-msg" class="mensagem"></div>
+                <p class="ajuda-texto">Cada equipe cria sua própria conta com login e senha. Guarde bem seus dados.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel Administrativo -->
+    <div id="painel-admin" class="oculto">
+        <div class="card cabecalho">
+            <img src="logo-eac.png" alt="Logo EAC" class="logo" onerror="this.src='https://i.imgur.com/8Z6Xs8Y.png'">
+            <div class="topo-painel">
+                <div>
+                    <h1>Painel Administrativo</h1>
+                    <p>Controle de pontuação, desafios e aprovações</p>
+                </div>
+                <button class="btn-sair" onclick="sairSistema()">Sair</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📊 Placar Geral</h2>
+            <div id="placar-geral"></div>
+
+            <hr>
+
+            <h2>➕ Cadastrar Desafio</h2>
+            <label>Nome do Desafio</label>
+            <input type="text" id="d-nome" placeholder="Ex: Participar da barraca de sorvete">
+            <label>Valor em Pontos</label>
+            <input type="number" id="d-pontos" placeholder="Ex: 10" min="1">
+            <button class="btn-acao" onclick="cadastrarDesafio()">Cadastrar</button>
+            <div id="d-msg" class="mensagem"></div>
+
+            <hr>
+
+            <h2>🎯 Atribuir Pontos Extras</h2>
+            <div class="grade-dupla">
+                <div>
+                    <label>Equipe</label>
+                    <select id="p-time">
+                        <option value="roxo">Time Roxo</option>
+                        <option value="verde">Time Verde</option>
+                        <option value="laranja">Time Laranja</option>
+                        <option value="azul">Time Azul</option>
+                        <option value="vermelho">Time Vermelho</option>
+                        <option value="amarelo">Time Amarelo</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Quantidade de Pontos</label>
+                    <input type="number" id="p-valor" placeholder="Ex: 50" min="1">
+                </div>
+            </div>
+            <label>Motivo</label>
+            <input type="text" id="p-motivo" placeholder="Ex: Disciplina, grito de guerra, etc.">
+            <button class="btn-acao" onclick="adicionarPontos()">Conceder Pontos</button>
+            <div id="p-msg" class="mensagem"></div>
+
+            <hr>
+
+            <h2>📋 Aprovação de Comprovações</h2>
+            <div id="lista-aprovacoes"></div>
+
+            <hr>
+
+            <h2>🔐 Alterar Senha de Administrador</h2>
+            <label>Senha Atual</label>
+            <input type="password" id="senha-atual-admin" placeholder="Digite sua senha atual">
+            <label>Nova Senha</label>
+            <input type="password" id="nova-senha-admin" placeholder="Mínimo de 6 caracteres">
+            <label>Confirme a Nova Senha</label>
+            <input type="password" id="conf-nova-senha-admin" placeholder="Digite novamente">
+            <button class="btn-acao" onclick="alterarSenhaAdmin()">Alterar Senha</button>
+            <div id="senha-admin-msg" class="mensagem"></div>
+
+            <hr>
+
+            <h2>⚠️ Reiniciar Sistema</h2>
+            <p class="ajuda-texto">Essa ação apaga TODOS os dados: pontuações, desafios, comprovações e senhas das equipes. A senha do administrador será mantida.</p>
+            <label>Digite sua senha para confirmar</label>
+            <input type="password" id="senha-reiniciar" placeholder="Senha do administrador">
+            <button class="btn-perigo" onclick="reiniciarSistema()">Reiniciar Tudo</button>
+            <div id="reiniciar-msg" class="mensagem"></div>
+
+            <hr>
+
+            <h2>📜 Histórico de Operações</h2>
+            <div id="historico" style="max-height:320px; overflow:auto; font-size:0.88rem; color:#555;"></div>
+        </div>
+    </div>
+
+    <!-- Painel da Equipe -->
+    <div id="painel-equipe" class="oculto">
+        <div class="card cabecalho">
+            <img src="logo-eac.png" alt="Logo EAC" class="logo" onerror="this.src='https://i.imgur.com/8Z6Xs8Y.png'">
+            <div class="topo-painel">
+                <div>
+                    <h1 id="nome-time-titulo">Equipe</h1>
+                    <p>Sua pontuação e desafios</p>
+                </div>
+                <button class="btn-sair" onclick="sairSistema()">Sair</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Sua Pontuação Atual: <span id="pontuacao-atual">0</span> pontos</h2>
+
+            <hr>
+
+            <h2>📝 Desafios Disponíveis</h2>
+            <div id="desafios-lista"></div>
+
+            <hr>
+
+            <h2>📸 Enviar Comprovação</h2>
+            <label>Selecione o Desafio Concluído</label>
+            <select id="desafio-selecionado">
+                <option value="">Escolha um desafio...</option>
+            </select>
+            <label>Anexar Foto</label>
+            <input type="file" id="foto-envio" accept="image/*">
+            <img id="foto-preview" class="foto-visualizar oculto" alt="Prévia da foto">
+            <button class="btn-principal" onclick="enviarComprovacao()">Enviar para Aprovação</button>
+            <div id="envio-msg" class="mensagem"></div>
+
+            <hr>
+
+            <h2>📤 Suas Solicitações</h2>
+            <div id="minhas-solicitacoes"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Foto Ampliada -->
+    <div id="modal-foto" class="modal-fundo oculto" onclick="fecharModalFoto()">
+        <div class="modal-conteudo" onclick="event.stopPropagation()">
+            <img id="img-ampliada" class="modal-imagem">
+            <button class="btn-sair fechar-modal" onclick="fecharModalFoto()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================================================
+// 💾 BANCO DE DADOS PERMANENTE
+// ==================================================
+const STORAGE_KEY = 'eac_sistema_dados_v2';
+const STORAGE_USUARIOS = 'eac_usuarios';
+const SENHA_PADRAO_ADMIN = 'admin123';
+
+const NOMES_TIMES = {
+    roxo: 'Time Roxo', verde: 'Time Verde', laranja: 'Time Laranja',
+    azul: 'Time Azul', vermelho: 'Time Vermelho', amarelo: 'Time Amarelo'
+};
+
+let banco = {
+    pontuacao: { roxo:0, verde:0, laranja:0, azul:0, vermelho:0, amarelo:0 },
+    desafios: [],
+    comprovacoes: [],
+    historico: [],
+    senhaAdmin: SENHA_PADRAO_ADMIN
+};
+
+let usuarios = {}; // { usuario: { senha: 'xxx', time: 'roxo' } }
+let usuarioLogado = null;
+
+// ==================================================
+// 🔧 FUNÇÕES DE SALVAMENTO
+// ==================================================
+function carregarDados() {
+    const dados = localStorage.getItem(STORAGE_KEY);
+    const users = localStorage.getItem(STORAGE_USUARIOS);
+    if (dados) banco = JSON.parse(dados);
+    if (users) usuarios = JSON.parse(users);
+}
+function salvarBanco() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(banco));
+}
+function salvarUsuarios() {
+    localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(usuarios));
+}
+function registrarHistorico(texto) {
+    const data = new Date().toLocaleString('pt-BR');
+    banco.historico.unshift({ data, texto });
+    salvarBanco();
+}
+
+// ==================================================
+// 🖼️ PRÉ-VISUALIZAÇÃO E MODAL DE FOTO
+// ==================================================
+document.getElementById('foto-envio').addEventListener('change', e => {
+    const arq = e.target.files[0];
+    if (!arq) return;
+    const leitor = new FileReader();
+    leitor.onload = evt => {
+        document.getElementById('foto-preview').src = evt.target.result;
+        document.getElementById('foto-preview').classList.remove('oculto');
+    };
+    leitor.readAsDataURL(arq);
+});
+function ampliarFoto(src) {
+    document.getElementById('img-ampliada').src = src;
+    document.getElementById('modal-foto').classList.remove('oculto');
+}
+function fecharModalFoto() {
+    document.getElementById('modal-foto').classList.add('oculto');
+}
+
+// ==================================================
+// 🔑 TROCA DE ABA: LOGIN / CADASTRO
+// ==================================================
+function trocarAba(aba) {
+    document.querySelectorAll('.aba').forEach(el => el.classList.remove('ativa'));
+    event.target.classList.add('ativa');
+    if (aba === 'login') {
+        document.getElementById('area-login').classList.remove('oculto');
+        document.getElementById('area-cadastro').classList.add('oculto');
+    } else {
+        document.getElementById('area-login').classList.add('oculto');
+        document.getElementById('area-cadastro').classList.remove('oculto');
+    }
+}
+
+// ==================================================
+// ✅ CADASTRO DE CONTA PRÓPRIA
+// ==================================================
+function efetuarCadastro() {
+    const time = document.getElementById('c-time').value;
+    const usuario = document.getElementById('c-usuario').value.trim();
+    const senha = document.getElementById('c-senha').value;
+    const senha2 = document.getElementById('c-senha2').value;
+    const msg = document.getElementById('c-msg');
+
+    if (!usuario || usuario.length < 3) { msg.textContent = 'Informe um usuário com pelo menos 3 caracteres.'; msg.className='mensagem erro'; return; }
+    if (senha.length < 6) { msg.textContent = 'A senha deve ter pelo menos 6 caracteres.'; msg.className='mensagem erro'; return; }
+    if (senha !== senha2) { msg.textContent = 'As senhas não coincidem.'; msg.className='mensagem erro'; return; }
+    if (usuario.toLowerCase() === 'admin') { msg.textContent = 'O usuário "admin" é reservado.'; msg.className='mensagem erro'; return; }
+    if (usuarios[usuario]) { msg.textContent = 'Este usuário já existe. Escolha outro.'; msg.className='mensagem erro'; return; }
+
+    usuarios[usuario] = { senha, time };
+    salvarUsuarios();
+    msg.textContent = '✅ Conta criada com sucesso! Faça login.';
+    msg.className = 'mensagem sucesso';
+    document.getElementById('c-usuario').value = '';
+    document.getElementById('c-senha').value = '';
+    document.getElementById('c-senha2').value = '';
+}
+
+// ==================================================
+// 🔐 LOGIN
+// ==================================================
+function efetuarLogin() {
+    const usuario = document.getElementById('l-usuario').value.trim();
+    const senha = document.getElementById('l-senha').value;
+    const msg = document.getElementById('l-msg');
+
+    // Administrador
+    if (usuario.toLowerCase() === 'admin') {
+        if (senha === banco.senhaAdmin) {
+            usuarioLogado = { perfil: 'admin' };
+            msg.className = 'mensagem sucesso';
+            msg.textContent = '✅ Entrando...';
+            setTimeout(() => abrirAdmin(), 600);
+        } else {
+            msg.textContent = 'Senha de administrador incorreta.';
+            msg.className = 'mensagem erro';
+        }
+        return;
+    }
+
+    // Equipe
+    if (!usuarios[usuario]) {
+        msg.textContent = 'Usuário não cadastrado. Crie sua conta primeiro.';
+        msg.className = 'mensagem erro';
+        return;
+    }
+    if (usuarios[usuario].senha !== senha) {
+        msg.textContent = 'Senha incorreta.';
+        msg.className = 'mensagem erro';
+        return;
+    }
+
+    usuarioLogado = { perfil: 'equipe', usuario, time: usuarios[usuario].time };
+    msg.className = 'mensagem sucesso';
+    msg.textContent = '✅ Entrando...';
+    setTimeout(() => abrirEquipe(), 600);
+}
+
+function sairSistema() {
+    usuarioLogado = null;
+    document.getElementById('tela-inicial').classList.remove('oculto');
+    document.getElementById('painel-admin').classList.add('oculto');
+    document.getElementById('painel-equipe').classList.add('oculto');
+    document.getElementById('l-usuario').value = '';
+    document.getElementById('l-senha').value = '';
+}
+
+// ==================================================
+// ⚙️ PAINEL ADMINISTRATIVO
+// ==================================================
+function abrirAdmin() {
+    document.getElementById('tela-inicial').classList.add('oculto');
+    document.getElementById('painel-admin').classList.remove('oculto');
+    atualizarPlacar();
+    atualizarAprovacoes();
+    atualizarHistorico();
+}
+
+function atualizarPlacar() {
+    const container = document.getElementById('placar-geral');
+    const ordenado = Object.entries(banco.pontuacao).sort((a,b) => b[1]-a[1]);
+    container.innerHTML = '';
+    ordenado.forEach(([time, pts], idx) => {
+        container.innerHTML += `
+            <div class="placar-linha ${time}">
+                <span><span class="ranking-tag">#${idx+1}</span><span class="nome-time">${NOMES_TIMES[time]}</span></span>
+                <span class="valor-pontos">${pts} pts</span>
+            </div>
+        `;
+    });
+}
+
+function cadastrarDesafio() {
+    const nome = document.getElementById('d-nome').value.trim();
+    const pts = parseInt(document.getElementById('d-pontos').value);
+    const msg = document.getElementById('d-msg');
+    if (!nome || !pts || pts<1) { msg.textContent='Preencha corretamente.'; msg.className='mensagem erro'; return; }
+    banco.desafios.push({ id: Date.now(), nome, pontos: pts });
+    registrarHistorico(`Desafio cadastrado: "${nome}" — ${pts} pontos`);
+    salvarBanco();
+    msg.textContent = `✅ Desafio registrado (${pts} pontos)`;
+    msg.className = 'mensagem sucesso';
+    document.getElementById('d-nome').value=''; document.getElementById('d-pontos').value='';
+    atualizarAprovacoes();
+}
+
+function adicionarPontos() {
+    const time = document.getElementById('p-time').value;
+    const qtd = parseInt(document.getElementById('p-valor').value);
+    const motivo = document.getElementById('p-motivo').value || 'Pontos extras';
+    const msg = document.getElementById('p-msg');
+    if (!qtd || qtd<1) { msg.textContent='Informe a quantidade de pontos.'; msg.className='mensagem erro'; return; }
+    banco.pontuacao[time] += qtd;
+    registrarHistorico(`+${qtd} → ${NOMES_TIMES[time]} | ${motivo}`);
+    salvarBanco();
+    atualizarPlacar();
+    atualizarHistorico();
+    msg.textContent = `✅ +${qtd} pontos para ${NOMES_TIMES[time]}`;
+    msg.className = 'mensagem sucesso';
+}
+
+function atualizarAprovacoes() {
+    const container = document.getElementById('lista-aprovacoes');
+    const pendentes = banco.comprovacoes.filter(c => c.status === 'pendente');
+    if (!pendentes.length) {
+        container.innerHTML = '<p style="color:#888; padding:10px;">Nenhuma comprovação aguardando análise.</p>';
+        return;
+    }
+    container.innerHTML = '';
+    pendentes.forEach(c => {
+        const idx = banco.comprovacoes.indexOf(c);
+        container.innerHTML += `
+            <div class="bloco aguardando">
+                <p><strong>${NOMES_TIMES[c.time]}</strong></p>
+                <p>Desafio: ${c.desafioNome}</p>
+                <p>Pontos: ${c.pontos} | ${c.data}</p>
+                <img src="${c.foto}" class="foto-visualizar" onclick="ampliarFoto('${c.foto}')">
+                <div class="linha-botoes">
+                    <button class="btn-aprovar" onclick="aprovar(${idx})">✅ Aprovar</button>
+                    <button class="btn-rejeitar" onclick="rejeitar(${idx})">❌ Rejeitar</button>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function aprovar(indice) {
+    const c = banco.comprovacoes[indice];
+    banco.pontuacao[c.time] += c.pontos;
+    c.status = 'aprovado';
+    registrarHistorico(`APROVADO → ${NOMES_TIMES[c.time]} | ${c.desafioNome} | +${c.pontos} pts`);
+    salvarBanco();
+    atualizarPlacar();
+    atualizarAprovacoes();
+    atualizarHistorico();
+}
+
+function rejeitar(indice) {
+    const c = banco.comprovacoes[indice];
+    c.status = 'rejeitado';
+    registrarHistorico(`REJEITADO → ${NOMES_TIMES[c.time]} | ${c.desafioNome}`);
+    salvarBanco();
+    atualizarAprovacoes();
+    atualizarHistorico();
+}
+
+function alterarSenhaAdmin() {
+    const atual = document.getElementById('senha-atual-admin').value;
+    const nova = document.getElementById('nova-senha-admin').value;
+    const conf = document.getElementById('conf-nova-senha-admin').value;
+    const msg = document.getElementById('senha-admin-msg');
+
+    if (atual !== banco.senhaAdmin) { msg.textContent='Senha atual incorreta.'; msg.className='mensagem erro'; return; }
+    if (nova.length < 6) { msg.textContent='Nova senha deve ter pelo menos 6 caracteres.'; msg.className='mensagem erro'; return; }
+    if (nova !== conf) { msg.textContent='As senhas não coincidem.'; msg.className='mensagem erro'; return; }
+
+    banco.senhaAdmin = nova;
+    registrarHistorico('Senha de administrador foi alterada');
+    salvarBanco();
+    msg.textContent='✅ Senha alterada com sucesso!';
+    msg.className='mensagem sucesso';
+    document.getElementById('senha-atual-admin').value='';
+    document.getElementById('nova-senha-admin').value='';
+    document.getElementById('conf-nova-senha-admin').value='';
+}
+
+function reiniciarSistema() {
+    const senha = document.getElementById('senha-reiniciar').value;
+    const msg = document.getElementById('reiniciar-msg');
+    if (senha !== banco.senhaAdmin) { msg.textContent='Senha incorreta. Operação cancelada.'; msg.className='mensagem erro'; return; }
+
+    if (!confirm('Tem certeza? TODOS os dados serão apagados!')) return;
+
+    const senhaMantida = banco.senhaAdmin;
+    banco = {
+        pontuacao: { roxo:0, verde:0, laranja:0, azul:0, vermelho:0, amarelo:0 },
+        desafios: [],
+        comprovacoes: [],
+        historico: [],
+        senhaAdmin: senhaMantida
+    };
+    usuarios = {};
+    salvarBanco();
+    salvarUsuarios();
+    msg.textContent = '✅ Sistema reiniciado. A senha do administrador foi mantida.';
+    msg.className = 'mensagem sucesso';
+    atualizarPlacar();
+    atualizarAprovacoes();
+    atualizarHistorico();
+    document.getElementById('senha-reiniciar').value='';
+}
+
+function atualizarHistorico() {
+    const el = document.getElementById('historico');
+    el.innerHTML = banco.historico.length
+        ? banco.historico.map(h => `• ${h.data} — ${h.texto}`).join('<br>')
+        : '<p style="color:#999;">Sem registros.</p>';
+}
+
+// ==================================================
+// 🏃 PAINEL DA EQUIPE
+// ==================================================
+function abrirEquipe() {
+    document.getElementById('tela-inicial').classList.add('oculto');
+    document.getElementById('painel-equipe').classList.remove('oculto');
+    document.getElementById('nome-time-titulo').textContent = NOMES_TIMES[usuarioLogado.time];
+    atualizarPainelEquipe();
+}
+
+function atualizarPainelEquipe() {
+    const time = usuarioLogado.time;
+    document.getElementById('pontuacao-atual').textContent = banco.pontuacao[time];
+
+    const lista = document.getElementById('desafios-lista');
+    const select = document.getElementById('desafio-selecionado');
+    lista.innerHTML = '';
+    select.innerHTML = '<option value="">Escolha um desafio...</option>';
+    if (!banco.desafios.length) {
+        lista.innerHTML = '<p style="color:#888;">Aguardando o administrador cadastrar desafios.</p>';
+    } else {
+        banco.desafios.forEach(d => {
+            lista.innerHTML += `<div class="bloco"><strong>${d.nome}</strong><br>${d.pontos} pontos</div>`;
+            select.innerHTML += `<option value="${d.id}">${d.nome} — ${d.pontos} pts</option>`;
+        });
+    }
+
+    const minhas = banco.comprovacoes.filter(c => c.time === time);
+    const containerMinhas = document.getElementById('minhas-solicitacoes');
+    containerMinhas.innerHTML = '';
+    if (!minhas.length) {
+        containerMinhas.innerHTML = '<p style="color:#888;">Nenhuma comprovação enviada.</p>';
+    } else {
+        minhas.forEach(c => {
+            const classe = c.status === 'aprovado' ? 'aprovado' : c.status === 'rejeitado' ? 'rejeitado' : 'aguardando';
+            const classeStatus = c.status === 'aprovado' ? 'status-aprovado' : c.status === 'rejeitado' ? 'status-rejeitado' : 'status-aguardando';
+            const textoStatus = c.status === 'aprovado' ? '✅ APROVADO' : c.status === 'rejeitado' ? '❌ REJEITADO' : '⏳ AGUARDANDO';
+            containerMinhas.innerHTML += `
+                <div class="bloco ${classe}">
+                    <p><strong>${c.desafioNome}</strong> <span class="status-badge ${classeStatus}">${textoStatus}</span></p>
+                    <p>${c.pontos} pontos — ${c.data}</p>
+                </div>
+            `;
+        });
+    }
+}
+
+function enviarComprovacao() {
+    const select = document.getElementById('desafio-selecionado');
+    const foto = document.getElementById('foto-envio').files[0];
+    const msg = document.getElementById('envio-msg');
+
+    if (!select.value) { msg.textContent='Selecione um desafio.'; msg.className='mensagem erro'; return; }
+    if (!foto) { msg.textContent='Anexe uma foto de comprovação.'; msg.className='mensagem erro'; return; }
+
+    const desafio = banco.desafios.find(d => d.id == select.value);
+    const leitor = new FileReader();
+    leitor.onload = e => {
+        banco.comprovacoes.push({
+            id: Date.now(),
+            time: usuarioLogado.time,
+            desafioId: desafio.id,
+            desafioNome: desafio.nome,
+            pontos: desafio.pontos,
+            foto: e.target.result,
+            data: new Date().toLocaleString('pt-BR'),
+            status: 'pendente'
+        });
+        registrarHistorico(`Enviado por ${NOMES_TIMES[usuarioLogado.time]}: "${desafio.nome}" — ${desafio.pontos} pts`);
+        salvarBanco();
+        msg.textContent = '✅ Enviado! Aguarde a aprovação.';
+        msg.className = 'mensagem sucesso';
+        document.getElementById('foto-preview').classList.add('oculto');
+        document.getElementById('foto-envio').value = '';
+        select.value = '';
+        atualizarPainelEquipe();
+    };
+    leitor.readAsDataURL(foto);
+}
+
+// ==================================================
+// 🚀 INICIAR
+// ==================================================
+carregarDados();
+</script>
+</body>
+</html>
